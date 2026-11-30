@@ -40,7 +40,7 @@ export Item, Polygon, Segment, Marker, refine, parametric_triangles
 export Region, HalfSpace, Ball, Outside, slab, box, shell, clip, cut
 export Camera, Projection, Parallel, Perspective, Hammer, hammer
 export Shading, stroke!, Fill, Stroke, FillStroke
-export Canvas, draw!, finish!, render, outline!, graticule!
+export Canvas, draw!, finish!, render, outline!, graticule!, label!
 
 <<geometry>>
 <<clipping>>

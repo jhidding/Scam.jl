@@ -307,8 +307,8 @@ function render(filename::AbstractString, items, camera::Camera;
 end
 ```
 
-Map decorations
----------------
+Map decorations and labels
+--------------------------
 
 A sky map needs an outline and, usually, a grid of meridians and parallels. These are drawn directly in image coordinates.
 
@@ -357,6 +357,35 @@ function graticule!(canvas::Canvas, ::Camera{Hammer}; longitudes = -150:30:150,
 end
 ```
 
+Text needs the same trick as line widths: since the canvas flips the ``y`` axis, text drawn in image coordinates would come out upside down. `label!` finds the position in device coordinates and draws the text there, with its size in device units. `align` sets which point of the text is at `position`: a horizontal `:left`, `:centre` or `:right`, and a vertical `:top`, `:middle` or `:baseline`.
+
+```julia
+#| id: map-decorations
+"""
+    label!(canvas, position, text; size = 12, colour = "black", align = (:centre, :baseline), font = "sans-serif")
+
+Draw `text` at `position` (in image coordinates).
+"""
+function label!(canvas::Canvas, position, text::AbstractString; size = 12, colour = "black",
+                align = (:centre, :baseline), font = "sans-serif")
+    ctx = canvas.ctx
+    save(ctx)
+    x, y = user_to_device!(ctx, Float64[position[1], position[2]])
+    reset_transform(ctx)
+    select_font_face(ctx, font, Cairo.FONT_SLANT_NORMAL, Cairo.FONT_WEIGHT_NORMAL)
+    set_font_size(ctx, size)
+    ext = text_extents(ctx, text)   # x_bearing, y_bearing, width, height, x_advance, y_advance
+    dx = align[1] == :left ? 0.0 : align[1] == :right ? -ext[5] : -ext[5] / 2
+    dy = align[2] == :top ? -ext[2] : align[2] == :middle ? -ext[2] - ext[4] / 2 : 0.0
+    move_to(ctx, x + dx, y + dy)
+    set_colour(ctx, colour)
+    show_text(ctx, text)
+    new_path(ctx)
+    restore(ctx)
+    return canvas
+end
+```
+
 Tests
 -----
 
@@ -395,6 +424,7 @@ using Colors
         draw!(canvas, scene, hc)
         graticule!(canvas, hc)
         outline!(canvas, hc)
+        label!(canvas, (0, -√2), "the sky inside a torus"; align = (:centre, :top))
         @test filesize(finish!(canvas)) > 1000
     end
 end

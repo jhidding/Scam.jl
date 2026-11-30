@@ -30,6 +30,7 @@ using Colors
         draw!(canvas, scene, hc)
         graticule!(canvas, hc)
         outline!(canvas, hc)
+        label!(canvas, (0, -√2), "the sky inside a torus"; align = (:centre, :top))
         @test filesize(finish!(canvas)) > 1000
     end
 end
