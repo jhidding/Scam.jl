@@ -9,6 +9,7 @@ export Region, HalfSpace, Ball, Outside, slab, box, shell, clip, cut
 export Camera, Projection, Parallel, Perspective, Hammer, hammer
 export Shading, stroke!, Fill, Stroke, FillStroke
 export Canvas, draw!, finish!, render, outline!, graticule!, label!
+export CellData, read_vtp
 
 # ~/~ begin <<docs/src/geometry.md#geometry>>[init]
 # ~/~ begin <<docs/src/geometry.md#vectors>>[init]
@@ -748,6 +749,45 @@ function label!(canvas::Canvas, position, text::AbstractString; size = 12, colou
     return canvas
 end
 # ~/~ end
+# ~/~ end
+# ~/~ begin <<docs/src/vtk.md#vtk>>[init]
+"""
+    CellData
+
+The attributes of one cell of a VTK file, as properties: `c.name` gives the
+value of the cell data array `name` for this cell, a number or, for an array
+with several components, a tuple. Used by [`read_vtp`](@ref).
+"""
+struct CellData
+    arrays::Dict{Symbol,Array}
+    index::Int
+end
+
+value(a::AbstractVector, i) = a[i]
+value(a::AbstractMatrix, i) = Tuple(view(a, :, i))
+
+Base.getproperty(c::CellData, name::Symbol) =
+    value(getfield(c, :arrays)[name], getfield(c, :index))
+Base.propertynames(c::CellData) = collect(keys(getfield(c, :arrays)))
+Base.hasproperty(c::CellData, name::Symbol) = haskey(getfield(c, :arrays), name)
+
+"""
+    read_vtp(filename; polygon, segment, marker)
+
+Read a VTK PolyData file and return its cells as a vector of items. For each
+cell, the function for its kind is called with the cell's [`CellData`](@ref):
+
+- `polygon(c)` returns the material for a polygon,
+- `segment(c)` the material for the segments of a polyline,
+- `marker(c)` a tuple `(radius, material)` for a vertex.
+
+Each function can return `nothing` to skip the cell. By default polygons are
+filled in light grey with a black outline, lines are black, and vertices are
+small black dots. Triangle strips are not supported.
+
+This needs ReadVTK.jl: run `using ReadVTK` first.
+"""
+function read_vtp end
 # ~/~ end
 
 end

@@ -6,5 +6,6 @@ using Test
     include("clipping.jl")
     include("cameras.jl")
     include("rendering.jl")
+    include("vtk.jl")
 end
 # ~/~ end

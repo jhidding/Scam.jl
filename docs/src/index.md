@@ -27,7 +27,7 @@ render("tetrahedron.svg", scene, camera; size = (400, 400))
 The module
 ----------
 
-Points and vectors are plain `NTuple{3,Float64}`s, so that Scam works directly on the output of other packages without conversion. Scam depends only on Cairo and Colors.
+Points and vectors are plain `NTuple{3,Float64}`s, so that Scam works directly on the output of other packages without conversion. Scam depends only on Cairo and Colors; reading VTK files needs ReadVTK as well (see [Reading VTK files](@ref)).
 
 ```julia
 #| file: src/Scam.jl
@@ -41,11 +41,13 @@ export Region, HalfSpace, Ball, Outside, slab, box, shell, clip, cut
 export Camera, Projection, Parallel, Perspective, Hammer, hammer
 export Shading, stroke!, Fill, Stroke, FillStroke
 export Canvas, draw!, finish!, render, outline!, graticule!, label!
+export CellData, read_vtp
 
 <<geometry>>
 <<clipping>>
 <<cameras>>
 <<rendering>>
+<<vtk>>
 
 end
 ```
@@ -62,6 +64,7 @@ using Test
     include("clipping.jl")
     include("cameras.jl")
     include("rendering.jl")
+    include("vtk.jl")
 end
 ```
 

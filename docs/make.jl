@@ -9,6 +9,7 @@ makedocs(
         "Clipping" => "clipping.md",
         "Cameras" => "cameras.md",
         "Rendering" => "rendering.md",
+        "Reading VTK files" => "vtk.md",
         "Examples" => "examples.md",
     ],
 )
