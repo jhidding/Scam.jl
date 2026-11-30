@@ -8,7 +8,7 @@ export Item, Polygon, Segment, Marker, refine, parametric_triangles
 export Region, HalfSpace, Ball, Outside, slab, box, shell, clip, cut
 export Camera, Projection, Parallel, Perspective, Hammer, hammer
 export Shading, stroke!, Fill, Stroke, FillStroke
-export Canvas, draw!, finish!, render, outline!, graticule!
+export Canvas, draw!, finish!, render, outline!, graticule!, label!
 
 # ~/~ begin <<docs/src/geometry.md#geometry>>[init]
 # ~/~ begin <<docs/src/geometry.md#vectors>>[init]
@@ -720,6 +720,31 @@ function graticule!(canvas::Canvas, ::Camera{Hammer}; longitudes = -150:30:150,
     end
     stroke!(Shading(ctx), colour, width)
     new_path(ctx)
+    return canvas
+end
+# ~/~ end
+# ~/~ begin <<docs/src/rendering.md#map-decorations>>[1]
+"""
+    label!(canvas, position, text; size = 12, colour = "black", align = (:centre, :baseline), font = "sans-serif")
+
+Draw `text` at `position` (in image coordinates).
+"""
+function label!(canvas::Canvas, position, text::AbstractString; size = 12, colour = "black",
+                align = (:centre, :baseline), font = "sans-serif")
+    ctx = canvas.ctx
+    save(ctx)
+    x, y = user_to_device!(ctx, Float64[position[1], position[2]])
+    reset_transform(ctx)
+    select_font_face(ctx, font, Cairo.FONT_SLANT_NORMAL, Cairo.FONT_WEIGHT_NORMAL)
+    set_font_size(ctx, size)
+    ext = text_extents(ctx, text)   # x_bearing, y_bearing, width, height, x_advance, y_advance
+    dx = align[1] == :left ? 0.0 : align[1] == :right ? -ext[5] : -ext[5] / 2
+    dy = align[2] == :top ? -ext[2] : align[2] == :middle ? -ext[2] - ext[4] / 2 : 0.0
+    move_to(ctx, x + dx, y + dy)
+    set_colour(ctx, colour)
+    show_text(ctx, text)
+    new_path(ctx)
+    restore(ctx)
     return canvas
 end
 # ~/~ end
