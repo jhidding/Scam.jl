@@ -5,6 +5,8 @@ segments and points, rendered with Cairo to SVG, PDF or PNG. A Julia port of
 [scam](https://github.com/jhidding/scam) (Guile Scheme / C++), made to draw the
 cosmic web of the adhesion model.
 
+![Zeeman's umbilic bracelet, drawn with Scam.jl](docs/src/fig/umbilic.svg)
+
 - painter's algorithm with fill and outline per polygon, via material functions
 - clipping by planes, balls and their complements (slabs, boxes, shells)
 - parallel, perspective and Hammer equal-area map projections, with seam splitting

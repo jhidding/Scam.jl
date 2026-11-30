@@ -126,3 +126,54 @@ finish!(canvas)
 ```
 
 ![The sky inside a torus, in the Hammer projection.](fig/torus_hammer.svg)
+
+Zeeman's umbilic bracelet
+-------------------------
+
+Zeeman's umbilic bracelet is the surface swept out by a curved triangle, the cross-section of the elliptic and hyperbolic umbilic catastrophes, that turns by a third of a turn as it goes once around a circle. Because the triangle has threefold symmetry, the surface closes on itself after one round, but each side of the triangle has moved on to the next.
+
+This is the `umbilic-test` of the original scam. Going around the main circle of radius ``r_1`` with ``u \in [0, 1]``, the cross-section lies in the plane spanned by the radial direction ``\hat{\mathbf{e}}(u)`` and ``\hat{\mathbf{z}}``. In that plane, written as a complex number, the cross-section is
+
+```math
+\frac{r_2}{12}\, e^{2\pi i u/3} \left(9\, e^{2\pi i v} + 4\, e^{-4\pi i v}\right), \qquad v \in [0, 1],
+```
+
+a circle with a smaller epicycle turning twice as fast the other way. With a ratio of ``2`` between the radii, this would be a deltoid, with three cusps; scam's ratio of ``9/4`` rounds the cusps off. The factor ``e^{2\pi i u/3}`` turns the triangle by a third of a turn on the way round.
+
+As the scam source already remarked, the mesh can't be closed simply by making it periodic in ``u``: the grid line at ``u = 1`` is the one at ``u = 0``, but shifted by a third in ``v``. Like scam, we use an open grid that includes both ends, so the points along the seams coincide and the seams don't show.
+
+The material colours each triangle by the ``z`` component of its normal in the camera frame, from deep violet for faces seen edge-on through red to a transparent yellow for faces seen head-on, by interpolating in HSV.
+
+```julia
+#| file: docs/scripts/umbilic.jl
+#| classes: [task]
+#| creates: [docs/src/fig/umbilic.svg]
+#| requires: [src/Scam.jl]
+#| collect: figures
+#| description: Draw Zeeman's umbilic bracelet
+using Scam
+using Colors
+
+function bracelet(r₁, r₂)
+    return function (u, v)
+        e = (cos(2π * u), sin(2π * u), 0.0)       # radial direction
+        w = cis(2π * u / 3) * (9cis(2π * v) + 4cis(-4π * v)) * r₂ / 12
+        return r₁ .* e .+ real(w) .* e .+ imag(w) .* (0.0, 0.0, 1.0)
+    end
+end
+
+mix(a::HSVA, b::HSVA, x) = HSVA(mod(a.h + x * (b.h - a.h), 360), a.s + x * (b.s - a.s),
+                                a.v + x * (b.v - a.v), a.alpha + x * (b.alpha - a.alpha))
+
+function material(s::Shading)
+    fill!(s, mix(HSVA(-144, 1.0, 0.3, 1.0), HSVA(72, 0.8, 1.0, 0.3), abs(s.normal[3])))
+    stroke!(s, RGBA(0, 0, 0, 0.4), 0.5)
+end
+
+triangles = parametric_triangles(bracelet(1, 0.4), range(0, 1, 41), range(0, 1, 37), material)
+camera = Camera((1.8, 0.3, 1.0), (0, 0, 0), (0, 1, 1))
+mkpath("docs/src/fig")
+render("docs/src/fig/umbilic.svg", triangles, camera; size = (500, 500))
+```
+
+![Zeeman's umbilic bracelet.](fig/umbilic.svg)
